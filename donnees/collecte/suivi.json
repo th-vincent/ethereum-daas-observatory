@@ -1,15 +1,15 @@
 {
-  "date_utc": "2026-11-13T21:02:11+00:00",
+  "date_utc": "2026-12-04T11:28:26+00:00",
   "transactions_dataset": 87077,
-  "collectees": 68643,
+  "collectees": 85253,
   "introuvables": 0,
-  "en_erreur": 100,
-  "restantes": 18334,
-  "progression_pct": 78.83,
+  "en_erreur": 50,
+  "restantes": 1774,
+  "progression_pct": 97.91,
   "contenu_des_collectees": {
-    "avec_eth_interne": 34137,
-    "avec_erc20": 45472,
-    "avec_nft": 6,
+    "avec_eth_interne": 41215,
+    "avec_erc20": 54959,
+    "avec_nft": 7,
     "echouees_onchain": 0
   }
 }
