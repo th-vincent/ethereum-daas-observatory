@@ -14,7 +14,8 @@ Méthode (article, §4.2, §4.3 et §5.1) :
     à défaut, l'expéditeur de la transaction (cas ETH, où la victime envoie elle-même).
     Si cet expéditeur est un robot (il initie au moins SEUIL_ROBOT transactions publiées :
     retrait d'un contrat tirelire), la victime n'est pas identifiable et chaque
-    transaction compte pour une victime distincte.
+    transaction compte pour une victime distincte. Si c'est un opérateur listé qui vide un
+    contrat de dépôt à usage unique (hors liste), la victime est ce contrat de dépôt.
 Les NFT ne sont pas valorisés : l'article indique qu'ils sont revendus et que c'est
 l'ETH obtenu qui est partagé, donc déjà compté.
 """
@@ -112,6 +113,13 @@ def analyser_transaction(e, listes, robots=frozenset()):
             # Retrait d'une tirelire par un robot : victime inconnue, une par transaction.
             origine_victime = "robot"
             victimes = {f"{e['expediteur']}#{e['tx']}"}
+        elif e["expediteur"] in op:
+            # Un opérateur listé vide des contrats de dépôt à usage unique (un par victime :
+            # la victime y a envoyé son ETH via claim()). Victime = le contrat de dépôt.
+            sources = {p["source"] for p in paires if p["source"] not in contrats}
+            if sources:
+                origine_victime = "depot_jetable"
+                victimes = sources
         elif e["expediteur"] and e["expediteur"] not in attaquants:
             victimes = {e["expediteur"]}
 
@@ -185,6 +193,7 @@ def analyser(transactions, listes):
     par_tx = []  # (usd opérateurs, usd affiliés, victimes) pour le bootstrap
     appele_liste = Counter()
     liste_robots = robots(transactions)
+    depots_jetables = set()
 
     for e in transactions.values():
         r = analyser_transaction(e, listes, liste_robots)
@@ -196,6 +205,8 @@ def analyser(transactions, listes):
         appele_liste[e["appele"] in listes["contrats"]] += 1
         origine[r["origine_victime"] if r["victimes"] else "aucune"] += 1
         victimes_toutes |= r["victimes"]
+        if r["origine_victime"] == "depot_jetable":
+            depots_jetables |= r["victimes"]
 
         usd_tx = {"op": 0.0, "aff": 0.0}
         for p in r["paires"]:
@@ -267,6 +278,8 @@ def analyser(transactions, listes):
         "origine_victime": dict(origine),
         "robots": {"seuil_tx": SEUIL_ROBOT, "adresses": len(liste_robots),
                    "victimes_comptees_une_par_tx": origine["robot"]},
+        "depots_jetables": {"tx": origine["depot_jetable"],
+                            "contrats_distincts": len(depots_jetables)},
         "victimes_perte_moins_1000_usd_pct": round(100 * victimes_moins_1000, 1)
         if victimes_moins_1000 is not None else None,
         "intervalles_90pct": bootstrap(par_tx, facteur, prix is not None),
@@ -334,6 +347,9 @@ def afficher(bilan):
     r = b["robots"]
     print(f"{'  dont tx de robots':<26}| {r['victimes_comptees_une_par_tx']:>11} | "
           f"{'':>10} | {'':<23} |  (une victime par tx de robot non listé)")
+    d = b["depots_jetables"]
+    print(f"{'  dont dépôts jetables':<26}| {d['contrats_distincts']:>11} | "
+          f"{'':>10} | {'':<23} |  (contrats de dépôt vidés par un opérateur listé)")
     if b["victimes_perte_moins_1000_usd_pct"] is not None:
         print(f"{'Victimes < 1 000 $':<26}| {b['victimes_perte_moins_1000_usd_pct']:>9} % | "
               f"{'':>10} | {'':<23} | 83.5 %")

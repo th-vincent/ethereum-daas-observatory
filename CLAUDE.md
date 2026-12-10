@@ -87,8 +87,12 @@ dépôts pour relier victime ↔ affilié, paramètre de `claimRewards(affiliate
   publiées. Ses tx sont des `withdraw` sans ETH qui vident une tirelire : victime
   inconnue, comptée une par tx (`robot#tx`). 7 robots, 18 529 tx. Vérifié : les vraies
   victimes font au plus 8 `claim` avec ETH, les robots ≥ 32 `withdraw` sans ETH.
-  Variante non activée : 6 opérateurs LISTÉS initient aussi 9 385 retraits (ex.
-  `0x000099b4…`), sans victime comptée ; les inclure donnerait ~73 000 victimes.
+- Dépôts jetables : quand un opérateur LISTÉ initie une tx ETH (6 opérateurs, ex.
+  `0x000099b4…`, 9 058 tx, 2023-04 → 2024-11), l'ETH vient d'un petit contrat (379 o)
+  à usage unique, hors liste : la victime y a envoyé son ETH via `claim()`, puis
+  l'opérateur le vide et partage. Victime = ce contrat de dépôt (8 518 distincts). Aucun
+  contrat en commun avec les tirelires des robots → pas de double comptage. Pour avoir
+  l'adresse réelle de la victime : collecte ciblée (~8 500 appels txlist).
 - `analyse/analyse_rapide.py` : victimes distinctes et détail par robot.
 - Victime (contrats) : déposants d'ETH ; sources de jetons seulement dans les transactions
   qui appellent le contrat lui-même, hors contreparties d'échange (pools Uniswap). Les
@@ -102,10 +106,10 @@ dépôts pour relier victime ↔ affilié, paramètre de `claimRewards(affiliate
 `analyse.py` sur 85 253 tx (97,9 %) :
 - affiliés 109,5 M$ [100,7 – 117,9] vs 111,9 ✅ ; opérateurs 18,8 M$ [16,9 – 20,6] vs 23,1 ❌
   (il manque ~4,3 M$, stable entre 79 % et 98 % → écart de méthode, pas d'échantillon) ;
-  victimes 63 492 extrapolées (62 162 dans l'échantillon) vs 76 582, dont 18 529 tx de
-  robots comptées une victime par tx (voir règle robots).
+  victimes 72 139 extrapolées (70 628 dans l'échantillon) vs 76 582, dont 18 529 tx de
+  robots (une victime par tx) et 8 518 contrats de dépôt jetables (voir règles).
 - période 2023-03-01 → 2025-04-02 ✅ ; opérateur = plus petite part dans 100 % des paires ;
-  ratios dominants 15 % puis 20 % ; victimes < 1 000 $ : 83,1 % (vs 83,5 %).
+  ratios dominants 15 % puis 20 % ; victimes < 1 000 $ : 84,1 % (vs 83,5 %).
 - cas : erc20 48 458, eth 36 110, aucun 685 ; 1 seule tx appelle un contrat hors liste ;
   ETH : opérateurs 799 / affiliés 10 781 ETH ; 3 966 versements ERC-20 sans prix.
 
@@ -151,7 +155,7 @@ source (≈ 57 % de l'ETH versé aux affiliés par les contrats).
    convertir en dollars pour expliquer les ~4,3 M$ manquants aux opérateurs.
 2. Terminer la collecte des transactions (1 774 restantes + 50 en erreur) : un lancement
    du workflow.
-3. Victimes : 63 492 avec la règle robots, vs 76 582 ; trancher la variante des opérateurs
-   listés (~73 000) ; comparer avec les ~117 000 déposants des contrats.
+3. Victimes : 72 139 vs 76 582 ; écart restant à expliquer (tx « aucune » : 4 975) ;
+   comparer avec les ~117 000 déposants des contrats.
 4. Plus tard : 3 966 versements ERC-20 sans prix ; collecte ciblée de l'`input` des dépôts
    (victime ↔ affilié, chiffres par affilié et par famille).

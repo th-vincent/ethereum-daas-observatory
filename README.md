@@ -34,8 +34,8 @@ python3 analyse/sources_eth.py  # origine de l'ETH versé aux opérateurs et aff
 |---|---|---|
 | Gains des affiliés | 109,5 M$ (IC 90 % : 100,7 – 117,9) | 111,9 M$ |
 | Gains des opérateurs | 18,8 M$ (IC 90 % : 16,9 – 20,6) | 23,1 M$ |
-| Victimes (transactions publiées) | 63 492 (dont 18 529 tx de robots, une victime par tx) | 76 582 |
-| Victimes ayant perdu moins de 1 000 $ | 83,1 % | 83,5 % |
+| Victimes (transactions publiées) | 72 139 (dont 18 529 tx de robots et 8 518 contrats de dépôt jetables) | 76 582 |
+| Victimes ayant perdu moins de 1 000 $ | 84,1 % | 83,5 % |
 | Période | 2023-03-01 → 2025-04-02 | 2023-03-01 → 2025-04-01 |
 
 Détails de méthode : `analyse/README.md` et `collecte/README.md`.
