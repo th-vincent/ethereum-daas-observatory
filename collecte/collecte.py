@@ -108,7 +108,7 @@ class ClientRoutescan:
         self.dernier = time.monotonic()
         self.appels += 1
         try:
-            with urlopen(demande, timeout=20) as reponse:
+            with urlopen(demande, timeout=120) as reponse:  # txlist de 10 000 lignes : ~30 s
                 return json.load(reponse)
         except HTTPError as erreur:
             if erreur.code == 429:

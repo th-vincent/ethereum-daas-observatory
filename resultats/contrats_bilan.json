@@ -1,0 +1,92 @@
+{
+  "date_analyse_utc": "2026-12-10T08:38:39+00:00",
+  "contrats_analyses": 1910,
+  "facteur_extrapolation": 1.0,
+  "periode": [
+    "2023-02-07",
+    "2026-11-05"
+  ],
+  "duree_vie_jours": {
+    "mediane": 1.2,
+    "max": 1157.2
+  },
+  "fonctions_recues": {
+    "Claim + ETH": 108088,
+    "multicall": 84814,
+    "withdraw": 30289,
+    "0xcebc2af4": 17417,
+    "0x1baffb4e": 12684,
+    "0x + ETH": 10279,
+    "0xf8e043a5": 9841,
+    "claim + ETH": 9144,
+    "0x21ea0c37": 8270,
+    "claimRewards + ETH": 4634,
+    "bulkWithdraw": 4160,
+    "aggregate": 2874
+  },
+  "transactions_recues_par_type": {
+    "Claim + ETH | non publiée": 108088,
+    "multicall | non publiée": 49636,
+    "multicall | publiée": 35178,
+    "withdraw | publiée": 19024,
+    "0xcebc2af4 | non publiée": 13396,
+    "withdraw | non publiée": 11265,
+    "0x + ETH | non publiée": 10277,
+    "0xf8e043a5 | publiée": 8420,
+    "0x1baffb4e | non publiée": 8120,
+    "claim + ETH | publiée": 7284,
+    "0x21ea0c37 | non publiée": 5420,
+    "0x1baffb4e | publiée": 4564,
+    "bulkWithdraw | non publiée": 4153,
+    "0xcebc2af4 | publiée": 4021,
+    "claimRewards + ETH | non publiée": 3199,
+    "0x21ea0c37 | publiée": 2850,
+    "aggregate | non publiée": 1939,
+    "claim + ETH | non publiée": 1860,
+    "NetworkMerge + ETH | non publiée": 1632,
+    "withdrawToBulk | non publiée": 1442
+  },
+  "publiees_retrouvees_dans_historique": {
+    "trouvees": 85249,
+    "absentes": 3
+  },
+  "eth_entre": 28085.901967270293,
+  "eth_entre_hors_relais": 21284.64904255871,
+  "eth_sorti_par_destination": {
+    "affilies": 11289.39093808155,
+    "hors_listes": 8296.633372980614,
+    "operateurs": 1672.4792921522887,
+    "contrats_liste": 6800.362510763626
+  },
+  "principales_destinations_hors_listes": {
+    "0x314c9dd45898f7c752529c5357f21941c43b3026": 320.33035213078267,
+    "0xde3cc4b11486d8ddca49abdf9f7132dc4166149b": 297.0134366925576,
+    "0xcb0dec4eaf4f0401cf2587a1d9cfc12287a1be83": 282.50950472222024,
+    "0x0000db5c8b030ae20308ac975898e09741e70000": 250.20064155810365,
+    "0x442e7d5fdd8f4ab579228dd7589eac133ea8dee6": 192.28679417314254,
+    "0xfd582d41fcc008ff5cbd2996043de3ce25e7543e": 190.97803540638085,
+    "0x0b3e87a076ac4b0d1975f0f232444af6deb96c59": 187.62164326149667,
+    "0xe72681aee64b958e1f9df7db9eea98d1296bc36c": 161.66258569199823,
+    "0xb2394935fc6ffb1e528dd8a0ac3c6e09d48a8775": 140.54101092564903,
+    "0xe81710b31c975b915f21c77fdfd8cd5a46d1ce98": 136.36242973284746
+  },
+  "victimes": {
+    "deposants_eth": 116857,
+    "deposants_hors_periode_seulement": 10130,
+    "deposants_moins_0001_eth": 22423,
+    "depots_par_annee": {
+      "2023": 64937,
+      "2024": 52015,
+      "2025": 17994,
+      "2026": 3776
+    },
+    "sources_jetons_vers_contrats": 14,
+    "sources_indirectes_non_comptees": 7053,
+    "total_contrats": 116871,
+    "total_contrats_extrapole": 116871,
+    "jetons_transactions_publiees": 36410,
+    "dont_absentes_des_contrats": 29109,
+    "estimation_combinee": 146603,
+    "article": 76582
+  }
+}

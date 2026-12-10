@@ -81,13 +81,16 @@ def analyser_transaction(e, listes):
             "op_adr": sorted(g["op_adr"]), "aff_adr": sorted(g["aff_adr"]),
         })
 
-    # Victimes : sources de jetons (ERC-20 ou NFT) remis aux comptes DaaS ou aux contrats.
-    victimes = {t["de"] for t in e["transferts"]
-                if t["vers"] in attaquants and t["de"] not in attaquants and t["de"] != ZERO}
-    origine_victime = "jetons"
+    # Victimes : sources des jetons (ERC-20 ou NFT) remis aux comptes DaaS ou aux contrats.
+    victimes_jetons = {t["de"] for t in e["transferts"]
+                       if t["vers"] in attaquants and t["de"] not in attaquants and t["de"] != ZERO}
+    victimes, origine_victime = set(victimes_jetons), "jetons"
     if not groupes:
         victimes = set()  # aucun versement aux comptes DaaS : pas de vol confirmé
-    elif not victimes:
+    elif not victimes and all(actif == ETH for actif, _ in groupes):
+        # Cas ETH : la victime envoie elle-même l'ETH au contrat. Ne s'applique pas quand
+        # un contrat reverse des jetons déjà volés : l'expéditeur est alors un robot de
+        # l'opérateur (absent des listes), pas une victime.
         origine_victime = "expediteur"
         if e["expediteur"] and e["expediteur"] not in attaquants:
             victimes = {e["expediteur"]}
@@ -95,8 +98,8 @@ def analyser_transaction(e, listes):
     actifs = {p["actif"] == ETH for p in paires}
     cas = {frozenset(): "aucun", frozenset({True}): "eth",
            frozenset({False}): "erc20"}.get(frozenset(actifs), "eth+erc20")
-    return {"paires": paires, "victimes": victimes, "origine_victime": origine_victime,
-            "cas": cas}
+    return {"paires": paires, "victimes": victimes, "victimes_jetons": victimes_jetons,
+            "origine_victime": origine_victime, "cas": cas}
 
 
 # --------------------------------------------------------------------------- prix
@@ -159,6 +162,8 @@ def analyser(transactions, listes):
     pertes_victimes = defaultdict(float)
     victimes_toutes, origine = set(), Counter()
     dates = []
+    par_tx = []  # (usd opérateurs, usd affiliés, victimes) pour le bootstrap
+    appele_liste = Counter()
 
     for e in transactions.values():
         r = analyser_transaction(e, listes)
@@ -167,6 +172,7 @@ def analyser(transactions, listes):
         if ts:
             dates.append(ts)
         cas[r["cas"]] += 1
+        appele_liste[e["appele"] in listes["contrats"]] += 1
         origine[r["origine_victime"] if r["victimes"] else "aucune"] += 1
         victimes_toutes |= r["victimes"]
 
@@ -192,12 +198,18 @@ def analyser(transactions, listes):
                     usd_tx[role] += v
         usd["op"] += usd_tx["op"]
         usd["aff"] += usd_tx["aff"]
+        par_tx.append((usd_tx["op"], usd_tx["aff"], r["victimes"]))
         for victime in r["victimes"]:  # perte répartie entre les victimes de la transaction
             pertes_victimes[victime] += (usd_tx["op"] + usd_tx["aff"]) / len(r["victimes"])
 
         premiere = next((p for p in r["paires"] if p["complete"]), None)
         lignes.append({
             "transaction": e["tx"], "date": j or "", "cas": r["cas"],
+            "contrat_appele": e["appele"],
+            "appele_dans_liste": "oui" if e["appele"] in listes["contrats"] else "non",
+            # D'où partent les versements : la victime (ERC-20 standard) ou un contrat
+            # (ETH, vol en deux temps). Clé de jointure avec resultats/contrats.csv.
+            "source_fonds": "|".join(sorted({p["source"] for p in r["paires"]})),
             "nb_paires": sum(p["complete"] for p in r["paires"]),
             "part_operateur_pct": f"{premiere['part_op']:.2f}" if premiere else "",
             "ratio": ratio_proche(premiere["part_op"]) if premiere else "",
@@ -221,6 +233,7 @@ def analyser(transactions, listes):
         "facteur_extrapolation": round(facteur, 2),
         "periode": [jour(min(dates)), jour(max(dates))] if dates else None,
         "cas": dict(cas),
+        "contrat_appele_dans_liste": {"oui": appele_liste[True], "non": appele_liste[False]},
         "ratios_part_operateur": dict(ratios.most_common()),
         "roles_selon_montants": dict(roles_par_montant),
         "gains_eth": {k: float(Decimal(v) / 10**18) for k, v in eth.items()},
@@ -233,8 +246,32 @@ def analyser(transactions, listes):
         "origine_victime": dict(origine),
         "victimes_perte_moins_1000_usd_pct": round(100 * victimes_moins_1000, 1)
         if victimes_moins_1000 is not None else None,
+        "intervalles_90pct": bootstrap(par_tx, facteur, prix is not None),
     }
     return bilan, lignes
+
+
+def bootstrap(par_tx, facteur, avec_prix, tirages=300, graine=7):
+    """Intervalle à 90 % des gains extrapolés, par rééchantillonnage des transactions.
+
+    Mesure seulement l'incertitude due au tirage de l'échantillon, pas les biais de méthode.
+    Pas d'intervalle pour les victimes : un nombre de victimes distinctes ne se prête pas
+    au rééchantillonnage avec remise (les tirages répétés le font baisser artificiellement).
+    """
+    import random
+    hasard = random.Random(graine)
+    n = len(par_tx)
+    valeurs = defaultdict(list)
+    for _ in range(tirages):
+        tirage = [par_tx[hasard.randrange(n)] for _ in range(n)]
+        if avec_prix:
+            valeurs["op"].append(sum(t[0] for t in tirage) * facteur)
+            valeurs["aff"].append(sum(t[1] for t in tirage) * facteur)
+    bornes = {}
+    for cle, v in valeurs.items():
+        v.sort()
+        bornes[cle] = [v[int(0.05 * tirages)], v[int(0.95 * tirages) - 1]]
+    return bornes
 
 
 # --------------------------------------------------------------------------- affichage
@@ -251,29 +288,34 @@ def afficher(bilan):
         print(f"Période observée       : {b['periode'][0]} → {b['periode'][1]}  "
               f"(article : {a['debut']} → {a['fin']})")
     print(f"Cas                    : {b['cas']}")
+    print(f"Contrat appelé listé   : {b['contrat_appele_dans_liste']}")
     print(f"Part de l'opérateur    : {b['ratios_part_operateur']}")
     print(f"Rôles selon montants   : {b['roles_selon_montants']}")
     print(f"Gains en ETH (natif)   : opérateurs {b['gains_eth']['op']:.2f} ETH, "
           f"affiliés {b['gains_eth']['aff']:.2f} ETH")
     print()
-    print("Indicateur                | Échantillon | Extrapolé  | Article")
-    print("--------------------------|-------------|------------|-----------")
+    ic = b["intervalles_90pct"]
+    print("Indicateur                | Échantillon | Extrapolé  | Intervalle à 90 %       | Article")
+    print("--------------------------|-------------|------------|-------------------------|----------")
     if b["prix_disponibles"]:
         for cle, nom in (("op", "Gains opérateurs"), ("aff", "Gains affiliés")):
             article = a["gains_operateurs_usd" if cle == "op" else "gains_affilies_usd"]
+            intervalle = f"{millions(ic[cle][0])} – {millions(ic[cle][1])}"
             print(f"{nom:<26}| {millions(b['gains_usd_echantillon'][cle]):>11} | "
-                  f"{millions(b['gains_usd_extrapoles'][cle]):>10} | {millions(article)}")
+                  f"{millions(b['gains_usd_extrapoles'][cle]):>10} | {intervalle:<23} | "
+                  f"{millions(article)}")
     else:
         print("Gains en dollars          | (lancer d'abord analyse/prix.py)")
     print(f"{'Victimes (naïf)':<26}| {b['victimes_echantillon']:>11} | "
-          f"{b['victimes_extrapolees_naif']:>10} | {a['victimes']}")
+          f"{b['victimes_extrapolees_naif']:>10} | {'—':<23} | {a['victimes']}")
     if b["victimes_perte_moins_1000_usd_pct"] is not None:
-        print(f"{'Victimes < 1 000 $':<26}| {b['victimes_perte_moins_1000_usd_pct']:>10} % |"
-              f"            | 83.5 %")
+        print(f"{'Victimes < 1 000 $':<26}| {b['victimes_perte_moins_1000_usd_pct']:>9} % | "
+              f"{'':>10} | {'':<23} | 83.5 %")
     if b["versements_non_valorises"]:
         print(f"\nVersements sans prix : {b['versements_non_valorises']}")
-    print("\nNB : l'extrapolation des victimes surestime légèrement (une victime volée plusieurs")
-    print("fois peut être comptée plusieurs fois) ; elle devient exacte en fin de collecte.")
+    print("\nNB : les intervalles ne mesurent que le hasard de l'échantillon, pas les biais de")
+    print("méthode. Les victimes ne sont comptées ici que dans les transactions publiées :")
+    print("voir analyse/contrats.py pour celles qui n'apparaissent que dans les contrats.")
 
 
 def main():

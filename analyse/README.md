@@ -42,3 +42,31 @@ python3 analyse/analyse.py      # bilan et comparaison avec l'article
   de partage elle-même ; sinon, c'est l'expéditeur qui est retenu.
 - Les jetons sans prix connu (jetons frauduleux, illiquides) ne sont pas valorisés : leur
   nombre est affiché.
+
+## Analyse des contrats
+
+```bash
+python3 analyse/contrats.py
+```
+
+À partir de l'historique complet des contrats (workflow *Collecte des contrats DaaS*) :
+
+- **types de transactions reçues** par les contrats (`multicall`, `Claim + ETH`, `withdraw`…),
+  publiées ou non avec l'article ;
+- **victimes vues depuis les contrats** : expéditeurs des dépôts d'ETH et sources des
+  jetons remis aux contrats, puis **estimation combinée** avec les victimes ERC-20 des
+  transactions publiées (qui ne passent pas par le contrat : `transferFrom` direct de la
+  victime vers l'opérateur et l'affilié) ;
+- **destination de l'ETH sorti** : opérateurs, affiliés, autres contrats de la liste
+  (contrats relais), adresses hors listes ;
+- **durée de vie** des contrats.
+
+Résultats : `resultats/contrats_bilan.json` et `resultats/contrats.csv` (un contrat par
+ligne, les plus actifs en premier). L'extrapolation (× 1 910 / contrats analysés) n'a de
+sens qu'avec plusieurs centaines de contrats : quelques contrats géants pèsent très lourd.
+
+## Intervalles de confiance
+
+`analyse.py` donne un intervalle à 90 % des gains extrapolés (bootstrap, 300 tirages). Il ne
+mesure que le hasard de l'échantillon : si le chiffre de l'article est en dehors, l'écart
+vient de la méthode.

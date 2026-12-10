@@ -1,55 +1,69 @@
 {
-  "date_analyse_utc": "2026-11-13T12:25:04+00:00",
-  "transactions_analysees": 11524,
-  "part_du_dataset_pct": 13.23,
-  "facteur_extrapolation": 7.56,
+  "date_analyse_utc": "2026-12-10T08:36:17+00:00",
+  "transactions_analysees": 85253,
+  "part_du_dataset_pct": 97.91,
+  "facteur_extrapolation": 1.02,
   "periode": [
-    "2023-03-02",
-    "2025-04-01"
+    "2023-03-01",
+    "2025-04-02"
   ],
   "cas": {
-    "erc20": 6574,
-    "eth": 4848,
-    "aucun": 102
+    "erc20": 48458,
+    "eth": 36110,
+    "aucun": 685
+  },
+  "contrat_appele_dans_liste": {
+    "oui": 85252,
+    "non": 1
   },
   "ratios_part_operateur": {
-    "15 %": 3928,
-    "20 %": 2598,
-    "17.5 %": 1171,
-    "10 %": 656,
-    "12.5 %": 190,
-    "25 %": 155,
-    "autre": 129,
-    "30 %": 127,
-    "33 %": 11,
-    "40 %": 9
+    "15 %": 29040,
+    "20 %": 19256,
+    "17.5 %": 8622,
+    "10 %": 4831,
+    "12.5 %": 1354,
+    "25 %": 1097,
+    "autre": 910,
+    "30 %": 826,
+    "40 %": 102,
+    "33 %": 63
   },
   "roles_selon_montants": {
-    "petit = opérateur": 8942,
-    "parts égales": 32
+    "petit = opérateur": 65874,
+    "parts égales": 227
   },
   "gains_eth": {
-    "op": 106.37814181385602,
-    "aff": 1155.5692369185501
+    "op": 799.1445122695061,
+    "aff": 10780.541893081609
   },
   "prix_disponibles": true,
   "gains_usd_echantillon": {
-    "op": 2079693.5706436327,
-    "aff": 11900100.473908065
+    "op": 18383030.88679358,
+    "aff": 107189689.14063573
   },
   "gains_usd_extrapoles": {
-    "op": 15714463.47196595,
-    "aff": 89918869.2265266
+    "op": 18776338.434182078,
+    "aff": 109483027.7092787
   },
   "versements_non_valorises": {
-    "erc20": 576
+    "erc20": 3966
   },
-  "victimes_echantillon": 6884,
-  "victimes_extrapolees_naif": 52016,
+  "victimes_echantillon": 43640,
+  "victimes_extrapolees_naif": 44574,
   "origine_victime": {
-    "jetons": 6048,
-    "aucune": 1421,
-    "expediteur": 4055
+    "jetons": 44522,
+    "aucune": 14033,
+    "expediteur": 26698
   },
-  "victimes_perte_moins_1000_usd_pct": 82.7
+  "victimes_perte_moins_1000_usd_pct": 81.0,
+  "intervalles_90pct": {
+    "op": [
+      16938982.885260448,
+      20570627.63882552
+    ],
+    "aff": [
+      100671431.68276824,
+      117944927.12590478
+    ]
+  }
 }

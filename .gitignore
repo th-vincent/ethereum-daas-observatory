@@ -2,3 +2,4 @@ donnees_article/
 lots_bruts/
 lots_bruts_contrats/
 __pycache__/
+resultats/analyse_transactions.csv

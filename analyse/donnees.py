@@ -43,6 +43,25 @@ def lire_transactions(dossier=LOTS):
     return resultat
 
 
+LOTS_CONTRATS = RACINE / "donnees" / "contrats" / "lots"
+
+
+def lire_contrats(dossier=LOTS_CONTRATS):
+    """Un historique « ok » par contrat."""
+    resultat = {}
+    for chemin in sorted(Path(dossier).glob("*.jsonl*")):
+        ouvrir = gzip.open if chemin.suffix == ".gz" else open
+        with ouvrir(chemin, "rt", encoding="utf-8") as f:
+            for ligne in f:
+                try:
+                    e = json.loads(ligne)
+                except json.JSONDecodeError:
+                    continue
+                if e.get("statut") == "ok":
+                    resultat[e["contrat"]] = e
+    return resultat
+
+
 class Horloge:
     """Date d'un bloc : exacte quand la collecte l'a fournie, sinon interpolée.
 

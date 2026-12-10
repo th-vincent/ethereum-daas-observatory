@@ -1,14 +1,14 @@
 {
-  "date_utc": "2026-11-13T19:04:26+00:00",
+  "date_utc": "2026-12-10T08:26:18+00:00",
   "contrats_dataset": 1910,
-  "collectes": 1909,
-  "en_erreur": 1,
+  "collectes": 1910,
+  "en_erreur": 0,
   "restants": 0,
-  "progression_pct": 99.95,
+  "progression_pct": 100.0,
   "lignes_collectees": {
-    "transactions": 280796,
-    "eth_internes": 178966,
-    "jetons": 40765,
+    "transactions": 320877,
+    "eth_internes": 301909,
+    "jetons": 40818,
     "avec_avertissement": 1
   }
 }
