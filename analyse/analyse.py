@@ -12,6 +12,9 @@ Méthode (article, §4.2, §4.3 et §5.1) :
   - gains : somme des versements (ce que reçoivent opérateurs et affiliés) ;
   - victimes : sources des jetons volés (ERC-20 ou NFT) envoyés aux comptes DaaS ;
     à défaut, l'expéditeur de la transaction (cas ETH, où la victime envoie elle-même).
+    Si cet expéditeur est un robot (il initie au moins SEUIL_ROBOT transactions publiées :
+    retrait d'un contrat tirelire), la victime n'est pas identifiable et chaque
+    transaction compte pour une victime distincte.
 Les NFT ne sont pas valorisés : l'article indique qu'ils sont revendus et que c'est
 l'ETH obtenu qui est partagé, donc déjà compté.
 """
@@ -37,6 +40,9 @@ ARTICLE = {
     "debut": "2023-03-01",
     "fin": "2025-04-01",
 }
+SEUIL_ROBOT = 10  # tx initiées à partir desquelles un expéditeur est un robot. Vérifié
+# sur 85 253 tx : les vraies victimes font au plus 8 `claim` avec ETH ; les robots (≥ 32 tx)
+# ne font que des `withdraw` sans ETH. Tout seuil entre 9 et 32 donne le même résultat.
 CLE_PRIX_ETH = "coingecko:ethereum"
 FICHIER_PRIX = donnees.RACINE / "donnees" / "prix" / "prix.json"
 
@@ -53,7 +59,17 @@ def flux(e):
             yield t["jeton"], t["de"], t["vers"], int(t["quantite"])
 
 
-def analyser_transaction(e, listes):
+def robots(transactions):
+    """Expéditeurs qui initient au moins SEUIL_ROBOT transactions publiées.
+
+    Seuls ceux absents des listes comptent une victime par transaction : un opérateur
+    listé qui initie la transaction n'est pas traité comme un robot (pas de victime).
+    """
+    nb = Counter(e["expediteur"] for e in transactions.values() if e["expediteur"])
+    return frozenset(a for a, n in nb.items() if n >= SEUIL_ROBOT)
+
+
+def analyser_transaction(e, listes, robots=frozenset()):
     op, aff, contrats = listes["operateurs"], listes["affilies"], listes["contrats"]
     daas = op | aff
     attaquants = daas | contrats
@@ -92,7 +108,11 @@ def analyser_transaction(e, listes):
         # un contrat reverse des jetons déjà volés : l'expéditeur est alors un robot de
         # l'opérateur (absent des listes), pas une victime.
         origine_victime = "expediteur"
-        if e["expediteur"] and e["expediteur"] not in attaquants:
+        if e["expediteur"] in robots and e["expediteur"] not in attaquants:
+            # Retrait d'une tirelire par un robot : victime inconnue, une par transaction.
+            origine_victime = "robot"
+            victimes = {f"{e['expediteur']}#{e['tx']}"}
+        elif e["expediteur"] and e["expediteur"] not in attaquants:
             victimes = {e["expediteur"]}
 
     actifs = {p["actif"] == ETH for p in paires}
@@ -164,9 +184,10 @@ def analyser(transactions, listes):
     dates = []
     par_tx = []  # (usd opérateurs, usd affiliés, victimes) pour le bootstrap
     appele_liste = Counter()
+    liste_robots = robots(transactions)
 
     for e in transactions.values():
-        r = analyser_transaction(e, listes)
+        r = analyser_transaction(e, listes, liste_robots)
         ts = horloge.date(e["bloc"], e.get("horodatage"))
         j = jour(ts) if ts else None
         if ts:
@@ -244,6 +265,8 @@ def analyser(transactions, listes):
         "victimes_echantillon": len(victimes_toutes),
         "victimes_extrapolees_naif": round(len(victimes_toutes) * facteur),
         "origine_victime": dict(origine),
+        "robots": {"seuil_tx": SEUIL_ROBOT, "adresses": len(liste_robots),
+                   "victimes_comptees_une_par_tx": origine["robot"]},
         "victimes_perte_moins_1000_usd_pct": round(100 * victimes_moins_1000, 1)
         if victimes_moins_1000 is not None else None,
         "intervalles_90pct": bootstrap(par_tx, facteur, prix is not None),
@@ -308,6 +331,9 @@ def afficher(bilan):
         print("Gains en dollars          | (lancer d'abord analyse/prix.py)")
     print(f"{'Victimes (naïf)':<26}| {b['victimes_echantillon']:>11} | "
           f"{b['victimes_extrapolees_naif']:>10} | {'—':<23} | {a['victimes']}")
+    r = b["robots"]
+    print(f"{'  dont tx de robots':<26}| {r['victimes_comptees_une_par_tx']:>11} | "
+          f"{'':>10} | {'':<23} |  (une victime par tx de robot non listé)")
     if b["victimes_perte_moins_1000_usd_pct"] is not None:
         print(f"{'Victimes < 1 000 $':<26}| {b['victimes_perte_moins_1000_usd_pct']:>9} % | "
               f"{'':>10} | {'':<23} | 83.5 %")

@@ -1,5 +1,5 @@
 {
-  "date_analyse_utc": "2026-12-10T08:36:17+00:00",
+  "date_analyse_utc": "2026-12-10T10:57:24+00:00",
   "transactions_analysees": 85253,
   "part_du_dataset_pct": 97.91,
   "facteur_extrapolation": 1.02,
@@ -48,14 +48,20 @@
   "versements_non_valorises": {
     "erc20": 3966
   },
-  "victimes_echantillon": 43640,
-  "victimes_extrapolees_naif": 44574,
+  "victimes_echantillon": 62162,
+  "victimes_extrapolees_naif": 63492,
   "origine_victime": {
     "jetons": 44522,
     "aucune": 14033,
-    "expediteur": 26698
+    "robot": 18529,
+    "expediteur": 8169
   },
-  "victimes_perte_moins_1000_usd_pct": 81.0,
+  "robots": {
+    "seuil_tx": 10,
+    "adresses": 50,
+    "victimes_comptees_une_par_tx": 18529
+  },
+  "victimes_perte_moins_1000_usd_pct": 83.1,
   "intervalles_90pct": {
     "op": [
       16938982.885260448,
