@@ -1,0 +1,27 @@
+{
+  "candidats_distincts": 160485,
+  "adresses_confirmees_manuellement": 0,
+  "observations": 194414,
+  "transactions_debits_distinctes": 194378,
+  "debits_usd_connus_candidats": "134441599.6793614762404185585",
+  "debits_sans_valorisation": 9524,
+  "debits_confirmes_usd_connus": "0",
+  "debits_confirmes_sans_valorisation": 0,
+  "valorisation_debits_confirmes": "aucun_debit_confirme",
+  "pistes_depot_partage": 4177,
+  "observations_ecartees_manuellement": 0,
+  "transactions_chargees": 85253,
+  "contrats_charges": 1910,
+  "filtres": {
+    "transaction_hors_periode_ou_date_absente": 2,
+    "source_connue_ou_nulle": 436,
+    "hors_periode_ou_date_absente": 11457,
+    "quantite_non_positive": 21
+  },
+  "periode_utc": [
+    "2023-03-01",
+    "2025-04-01 inclus"
+  ],
+  "fenetre_pistes_secondes": 3600,
+  "note": "Candidats et débits observés ; aucune victime automatiquement confirmée."
+}

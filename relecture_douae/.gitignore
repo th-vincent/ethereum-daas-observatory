@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+resultats_audit/observations.csv
+resultats_audit/par_adresse.csv
