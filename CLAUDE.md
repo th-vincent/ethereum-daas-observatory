@@ -127,6 +127,10 @@ dépôts pour relier victime ↔ affilié, paramètre de `claimRewards(affiliate
 - cas : erc20 49 484, eth 36 894, aucun 699 ; 1 seule tx appelle un contrat hors liste ;
   ETH : opérateurs 807 / affiliés 10 965 ETH ; 4 044 versements ERC-20 sans prix.
 
+Types A1 / A2 (`resultats/types_attaque_A1_A2.md`) : A1 8 343 tx (9,6 %), 7 796 victimes,
+3,05 M$ (2,4 %), médiane 26 $ ; A2 45 476 tx (52,2 %), 37 076 victimes, 97,3 M$ (75,7 %),
+médiane 153 $.
+
 `sources_eth.py` : ETH versé aux affiliés depuis un contrat de la liste 8 961 ETH, hors
 liste 2 004 ETH (hypothèse places de marché NFT écartée). `0x000037bb…` est la principale
 source (≈ 57 % de l'ETH versé aux affiliés par les contrats).
