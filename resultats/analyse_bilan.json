@@ -1,80 +1,86 @@
 {
-  "date_analyse_utc": "2026-12-10T12:22:22+00:00",
-  "transactions_analysees": 85253,
-  "part_du_dataset_pct": 97.91,
-  "facteur_extrapolation": 1.02,
+  "date_analyse_utc": "2026-12-14T14:06:02+00:00",
+  "transactions_analysees": 87077,
+  "part_du_dataset_pct": 100.0,
+  "facteur_extrapolation": 1.0,
   "periode": [
     "2023-03-01",
     "2025-04-02"
   ],
   "cas": {
-    "erc20": 48458,
-    "eth": 36110,
-    "aucun": 685
+    "erc20": 49484,
+    "eth": 36894,
+    "aucun": 699
   },
   "contrat_appele_dans_liste": {
-    "oui": 85252,
+    "oui": 87076,
     "non": 1
   },
   "ratios_part_operateur": {
-    "15 %": 29040,
-    "20 %": 19256,
-    "17.5 %": 8622,
-    "10 %": 4831,
-    "12.5 %": 1354,
-    "25 %": 1097,
-    "autre": 910,
-    "30 %": 826,
-    "40 %": 102,
-    "33 %": 63
+    "15 %": 29677,
+    "20 %": 19650,
+    "17.5 %": 8812,
+    "10 %": 4922,
+    "12.5 %": 1381,
+    "25 %": 1124,
+    "autre": 926,
+    "30 %": 836,
+    "40 %": 104,
+    "33 %": 66
   },
   "roles_selon_montants": {
-    "petit = opérateur": 65874,
-    "parts égales": 227
+    "petit = opérateur": 67268,
+    "parts égales": 230
   },
   "gains_eth": {
-    "op": 799.1445122695061,
-    "aff": 10780.541893081609
+    "op": 807.0688446438344,
+    "aff": 10965.000293737687
   },
   "prix_disponibles": true,
   "gains_usd_echantillon": {
-    "op": 18383030.88679358,
-    "aff": 107189689.14063573
+    "op": 18865023.921703763,
+    "aff": 109781004.3438943
   },
   "gains_usd_extrapoles": {
-    "op": 18776338.434182078,
-    "aff": 109483027.7092787
+    "op": 18865023.921703763,
+    "aff": 109781004.3438943
   },
   "versements_non_valorises": {
-    "erc20": 3966
+    "erc20": 4044
   },
-  "victimes_echantillon": 70628,
-  "victimes_extrapolees_naif": 72139,
+  "victimes_echantillon": 74944,
+  "victimes_extrapolees_naif": 74944,
   "origine_victime": {
-    "jetons": 44522,
-    "depot_jetable": 9058,
-    "robot": 18529,
-    "expediteur": 8169,
-    "aucune": 4975
+    "jetons": 45476,
+    "depot_jetable": 9249,
+    "robot": 18942,
+    "expediteur": 8343,
+    "jetons_stockes": 3798,
+    "aucune": 1269
   },
   "robots": {
     "seuil_tx": 10,
     "adresses": 50,
-    "victimes_comptees_une_par_tx": 18529
+    "victimes_comptees_une_par_tx": 18942
   },
   "depots_jetables": {
-    "tx": 9058,
-    "contrats_distincts": 8518
+    "tx": 9249,
+    "contrats_distincts": 8694
+  },
+  "jetons_stockes": {
+    "tx": 3798,
+    "victimes": 3531,
+    "historique_contrats": true
   },
   "victimes_perte_moins_1000_usd_pct": 84.1,
   "intervalles_90pct": {
     "op": [
-      16938982.885260448,
-      20570627.63882552
+      17035093.674828637,
+      20527920.660106003
     ],
     "aff": [
-      100671431.68276824,
-      117944927.12590478
+      101172691.97529747,
+      117716664.9171251
     ]
   }
 }

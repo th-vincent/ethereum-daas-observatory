@@ -1,5 +1,5 @@
 {
-  "date_analyse_utc": "2026-12-10T08:38:39+00:00",
+  "date_analyse_utc": "2026-12-14T13:51:54+00:00",
   "contrats_analyses": 1910,
   "facteur_extrapolation": 1.0,
   "periode": [
@@ -47,7 +47,7 @@
     "withdrawToBulk | non publiée": 1442
   },
   "publiees_retrouvees_dans_historique": {
-    "trouvees": 85249,
+    "trouvees": 87073,
     "absentes": 3
   },
   "eth_entre": 28085.901967270293,
@@ -84,9 +84,9 @@
     "sources_indirectes_non_comptees": 7053,
     "total_contrats": 116871,
     "total_contrats_extrapole": 116871,
-    "jetons_transactions_publiees": 36410,
-    "dont_absentes_des_contrats": 29109,
-    "estimation_combinee": 146603,
+    "jetons_transactions_publiees": 37076,
+    "dont_absentes_des_contrats": 29652,
+    "estimation_combinee": 146523,
     "article": 76582
   }
 }

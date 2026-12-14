@@ -20,8 +20,15 @@ def main():
     robots = analyse.robots(transactions)
     nb_tx = collections.Counter()
     par_robot = collections.Counter()
-    for e in transactions.values():
-        r = analyse.analyser_transaction(e, listes, robots)
+    resultats = {tx: analyse.analyser_transaction(e, listes, robots)
+                 for tx, e in transactions.items()}
+    # Victimes B2 (jetons stockés dans un contrat), comme dans analyse.py.
+    for tx, victimes in analyse.victimes_jetons_stockes(
+            transactions, resultats, listes, donnees.lire_contrats()).items():
+        if victimes:
+            resultats[tx].update(victimes=victimes, origine_victime="jetons_stockes")
+    for tx, e in transactions.items():
+        r = resultats[tx]
         for v in r["victimes"]:
             nb_tx[v] += 1
         if r["origine_victime"] == "robot" and r["victimes"]:

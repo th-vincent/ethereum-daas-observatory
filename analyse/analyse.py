@@ -16,6 +16,9 @@ Méthode (article, §4.2, §4.3 et §5.1) :
     retrait d'un contrat tirelire), la victime n'est pas identifiable et chaque
     transaction compte pour une victime distincte. Si c'est un opérateur listé qui vide un
     contrat de dépôt à usage unique (hors liste), la victime est ce contrat de dépôt.
+    Si le versement d'ERC-20 part d'un contrat de la liste qui stockait les jetons (B2),
+    les victimes sont celles qui avaient envoyé ce jeton au contrat juste avant
+    (historique des contrats).
 Les NFT ne sont pas valorisés : l'article indique qu'ils sont revendus et que c'est
 l'ETH obtenu qui est partagé, donc déjà compté.
 """
@@ -44,6 +47,8 @@ ARTICLE = {
 SEUIL_ROBOT = 10  # tx initiées à partir desquelles un expéditeur est un robot. Vérifié
 # sur 85 253 tx : les vraies victimes font au plus 8 `claim` avec ETH ; les robots (≥ 32 tx)
 # ne font que des `withdraw` sans ETH. Tout seuil entre 9 et 32 donne le même résultat.
+SEUIL_SOURCE_STOCKEE = 5  # une source rattachée à ≥ 5 versements B2 n'est pas une victime
+# (contrats de staking, distributeurs… ; vérifié à la main sur les plus fréquentes)
 CLE_PRIX_ETH = "coingecko:ethereum"
 FICHIER_PRIX = donnees.RACINE / "donnees" / "prix" / "prix.json"
 
@@ -132,6 +137,40 @@ def analyser_transaction(e, listes, robots=frozenset()):
 
 # --------------------------------------------------------------------------- prix
 
+def victimes_jetons_stockes(transactions, resultats, listes, contrats_hist):
+    """Victimes des versements B2 : jetons ERC-20 stockés dans un contrat de la liste.
+
+    Dans une tx sans victime visible, le contrat lui-même verse les jetons à l'opérateur
+    et à l'affilié ; la victime les lui avait envoyés dans une transaction antérieure.
+    On rattache chaque versement aux arrivées du même jeton dans le contrat depuis le
+    versement précédent de ce jeton (historique des contrats). Renvoie {tx: victimes}.
+    """
+    attaquants = listes["operateurs"] | listes["affilies"] | listes["contrats"]
+    cibles = []  # (tx, contrat, jeton, bloc)
+    for tx, r in resultats.items():
+        if r["victimes"] or r["cas"] != "erc20":
+            continue
+        for p in r["paires"]:
+            if p["source"] in listes["contrats"] and p["source"] in contrats_hist:
+                cibles.append((tx, p["source"], p["actif"], transactions[tx]["bloc"]))
+    arrivees, sorties = defaultdict(list), defaultdict(list)
+    for c in {c for _, c, _, _ in cibles}:
+        for j in contrats_hist[c]["jetons"]:
+            if j["norme"] != "erc20":
+                continue
+            if j["vers"] == c and j["de"] not in attaquants and j["de"] != ZERO:
+                arrivees[(c, j["jeton"])].append((j["bloc"], j["de"]))
+            elif j["de"] == c:
+                sorties[(c, j["jeton"])].append(j["bloc"])
+    liens = defaultdict(set)
+    for tx, c, jeton, bloc in cibles:
+        precedent = max((b for b in sorties[(c, jeton)] if b < bloc), default=-1)
+        liens[tx] |= {de for b, de in arrivees[(c, jeton)] if precedent <= b <= bloc}
+    frequence = Counter(de for v in liens.values() for de in v)
+    return {tx: {de for de in v if frequence[de] < SEUIL_SOURCE_STOCKEE}
+            for tx, v in liens.items()}
+
+
 def charger_prix():
     if not FICHIER_PRIX.exists():
         return None
@@ -179,7 +218,7 @@ def ratio_proche(part):
     return f"{proche:g} %" if abs(proche - part) <= 0.6 else "autre"
 
 
-def analyser(transactions, listes):
+def analyser(transactions, listes, contrats_hist=None):
     horloge = donnees.Horloge(transactions)
     prix = charger_prix()
     lignes, cas, ratios = [], Counter(), Counter()
@@ -194,9 +233,17 @@ def analyser(transactions, listes):
     appele_liste = Counter()
     liste_robots = robots(transactions)
     depots_jetables = set()
+    resultats = {tx: analyser_transaction(e, listes, liste_robots)
+                 for tx, e in transactions.items()}
+    jetons_stockes = victimes_jetons_stockes(transactions, resultats, listes,
+                                             contrats_hist or {})
+    for tx, victimes in jetons_stockes.items():
+        if victimes:
+            resultats[tx]["victimes"] = victimes
+            resultats[tx]["origine_victime"] = "jetons_stockes"
 
     for e in transactions.values():
-        r = analyser_transaction(e, listes, liste_robots)
+        r = resultats[e["tx"]]
         ts = horloge.date(e["bloc"], e.get("horodatage"))
         j = jour(ts) if ts else None
         if ts:
@@ -280,6 +327,9 @@ def analyser(transactions, listes):
                    "victimes_comptees_une_par_tx": origine["robot"]},
         "depots_jetables": {"tx": origine["depot_jetable"],
                             "contrats_distincts": len(depots_jetables)},
+        "jetons_stockes": {"tx": origine["jetons_stockes"],
+                           "victimes": len(set().union(*jetons_stockes.values())),
+                           "historique_contrats": bool(contrats_hist)},
         "victimes_perte_moins_1000_usd_pct": round(100 * victimes_moins_1000, 1)
         if victimes_moins_1000 is not None else None,
         "intervalles_90pct": bootstrap(par_tx, facteur, prix is not None),
@@ -350,6 +400,11 @@ def afficher(bilan):
     d = b["depots_jetables"]
     print(f"{'  dont dépôts jetables':<26}| {d['contrats_distincts']:>11} | "
           f"{'':>10} | {'':<23} |  (contrats de dépôt vidés par un opérateur listé)")
+    js = b["jetons_stockes"]
+    print(f"{'  dont tx B2 rattachées':<26}| {js['tx']:>11} | "
+          f"{'':>10} | {'':<23} |  (jetons stockés dans un contrat ; "
+          f"{js['victimes']} sources)" if js["historique_contrats"] else
+          "  (B2 non rattachés : historique des contrats absent)")
     if b["victimes_perte_moins_1000_usd_pct"] is not None:
         print(f"{'Victimes < 1 000 $':<26}| {b['victimes_perte_moins_1000_usd_pct']:>9} % | "
               f"{'':>10} | {'':<23} | 83.5 %")
@@ -373,7 +428,9 @@ def main():
     if not transactions:
         sys.exit("Aucune transaction collectée : lancer d'abord la collecte (et git pull).")
 
-    bilan, lignes = analyser(transactions, listes)
+    # Historique des contrats : sert à retrouver les victimes des jetons stockés (B2).
+    contrats_hist = (donnees.lire_contrats() if donnees.LOTS_CONTRATS.exists() else {})
+    bilan, lignes = analyser(transactions, listes, contrats_hist)
     donnees.RESULTATS.mkdir(exist_ok=True)
     (donnees.RESULTATS / "analyse_bilan.json").write_text(
         json.dumps(bilan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
